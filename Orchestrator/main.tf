@@ -1,7 +1,6 @@
 module "Log_Analytics_Workspace" {
   source           = "../modules/Log_Analytics_Workspace"
   environment_name = var.environment_name
-  application_name = var.log_analytics_workspace_application_name
   responsibility   = var.responsibility
 }
 
@@ -41,3 +40,13 @@ module "Linux_vm" {
 
   depends_on = [module.Network]
 }
+
+#module "Monitoring" {
+#  source           = "../modules/Monitoring"
+#  environment_name = var.environment_name
+#  responsibility   = var.responsibility
+#  backend_storage_account = var.backend_storage_account
+#  log_analytics_workspace_id = module.Log_Analytics_Workspace.workspace_id
+#
+#  depends_on = [module.Log_Analytics_Workspace]
+#}
