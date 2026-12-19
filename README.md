@@ -1,3 +1,6 @@
+[![Azure](https://img.shields.io/badge/Azure-0078D4?logo=microsoftazure&logoColor=white)](https://azure.microsoft.com/)
+[![Terraform](https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white)](https://developer.hashicorp.com/terraform)
+
 # Azure Terraform
 
 This repository contains independent Terraform stacks for managing Azure resources, reusable Terraform modules, and helper scripts. Each stack is initialized and run from its own directory.

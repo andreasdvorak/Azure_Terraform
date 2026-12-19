@@ -23,6 +23,10 @@ resource "azurerm_kubernetes_cluster" "k8s" {
     type = "SystemAssigned"
   }
 
+  node_provisioning_profile {
+    mode = "Manual"
+  }
+
   default_node_pool {
     name       = "agentpool"
     vm_size    = local.vm_size

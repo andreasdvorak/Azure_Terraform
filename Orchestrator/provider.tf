@@ -2,12 +2,32 @@ terraform {
   required_providers {
     azuread = {
       source  = "hashicorp/azuread"
-      version = "~> 3.6.0"
+      version = "= 3.10.0"
     }
 
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~> 4.8.0"
+      version = "= 5.16.0"
+    }
+
+    http = {
+      source  = "hashicorp/http"
+      version = "= 3.6.3"
+    }
+
+    local = {
+      source  = "hashicorp/local"
+      version = "= 2.9.1"
+    }
+
+    random = {
+      source  = "hashicorp/random"
+      version = "= 3.9.1"
+    }
+
+    tls = {
+      source  = "hashicorp/tls"
+      version = "= 4.4.2"
     }
   }
 
