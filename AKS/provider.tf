@@ -4,19 +4,19 @@ terraform {
   required_providers {
     azapi = {
       source  = "azure/azapi"
-      version = "~>2.0"
+      version = "= 2.14.0"
     }
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~>4.0.0"
+      version = "= 5.16.0"
     }
     random = {
       source  = "hashicorp/random"
-      version = "~>3.0"
+      version = "= 3.9.1"
     }
     time = {
       source  = "hashicorp/time"
-      version = "0.13.1"
+      version = "= 0.13.1"
     }
   }
 }

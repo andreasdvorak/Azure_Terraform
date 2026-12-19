@@ -9,7 +9,7 @@ resource "azurerm_resource_group" "main" {
   location = var.location
 
   tags = {
-    environment = var.environment_name
+    environment    = var.environment_name
     responsibility = var.responsibility
   }
 }
@@ -25,7 +25,7 @@ resource "azurerm_key_vault" "main" {
   soft_delete_retention_days = 7
   purge_protection_enabled   = false
   sku_name                   = "standard"
-  enable_rbac_authorization  = true
+  rbac_authorization_enabled = true
 }
 
 # Set Role Assignment for the service principal to Key Vault Administrator
@@ -44,7 +44,7 @@ resource "azurerm_monitor_diagnostic_setting" "main" {
     category = "AuditEvent"
   }
 
-  metric {
+  enabled_metric {
     category = "AllMetrics"
   }
 }

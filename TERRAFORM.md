@@ -22,21 +22,76 @@ terraform apply -var-file="./env/dev.tfvars" -var-file=../secrets.tfvars
 - `apply` changes Azure resources.
 - `destroy` deletes resources managed by the selected state. Use it only when that is intended.
 
-### Initialize and update providers
+## Validation and linting
 
-Initialize a stack after cloning it or changing its backend configuration:
-
-```sh
-terraform init
-```
-
-To deliberately select newer provider versions allowed by the configuration constraints and update the lockfile:
+For a formatting check only, run this single command from the repository root:
 
 ```sh
-terraform init -upgrade
+terraform fmt -check -recursive
 ```
 
-Review the lockfile changes and validate the stack after an upgrade.
+It reports formatting problems without changing files. To format the files instead, run `terraform fmt -recursive` and review the diff.
+
+For a full configuration validation, initialize and validate each stack. These commands do not connect to the Azure backend or change Azure resources; `init` may download providers and therefore needs internet access.
+
+```sh
+failed=0
+for stack in AKS Backend_preparation Linux_VM Manage_EntraID Orchestrator Policies; do
+  echo "Validating $stack"
+  if terraform -chdir="$stack" init -backend=false -lockfile=readonly; then
+    if ! terraform -chdir="$stack" validate; then
+      failed=1
+    fi
+  else
+    failed=1
+  fi
+done
+
+if [ "$failed" -eq 0 ]; then
+  echo "All checks passed."
+else
+  echo "Some checks failed; review the output above."
+fi
+test "$failed" -eq 0
+```
+
+- `terraform init -backend=false -lockfile=readonly` initializes provider plugins for validation without configuring the remote backend or modifying the lockfile.
+- `terraform validate` checks the configuration and provider schemas. Local modules are validated through their calling stacks, such as `Orchestrator`.
+- `python3 scripts/check_environment.py` runs the repository preflight, including formatting and stack validation, and reports available tool/provider updates.
+
+The GitHub Actions workflow currently runs formatting and validation. This repository does not currently configure a separate linter such as TFLint. `terraform plan` is a further environment-dependent check that can access Azure and the configured state backend; review its output before applying.
+
+### Update providers
+
+First check for available updates from the repository root:
+
+```sh
+python3 scripts/check_environment.py
+```
+
+The script reports available releases. Review the target provider's release notes and compatibility before changing a version. Provider versions are pinned exactly in each stack's `provider.tf`; change the relevant `required_providers` version there to the intended release.
+
+```sh
+cd AKS
+# Edit the intended version in provider.tf first.
+terraform init -upgrade -backend=false
+```
+
+`-backend=false` avoids connecting to or changing a remote state backend. Terraform updates `.terraform.lock.hcl` automatically with the selected provider versions and checksums; do not edit the lockfile by hand. Review the changes, then format and validate:
+
+```sh
+cd ..
+terraform fmt -check -recursive
+terraform -chdir=AKS validate
+```
+
+Repeat the version edit and initialization for each stack that uses that provider. Before running a plan, initialize the stack's normal backend using its README or `run.sh`.
+
+For a major upgrade, change the exact version in `required_providers` deliberately, read the provider's migration guide, then validate and review a plan before applying. In particular, AzureRM 5 no longer automatically registers Azure Resource Providers by default (unlike the previous `legacy` behavior). Ensure the namespaces required by the stack are registered in the subscription before applying, for example by checking `az provider list --query "[?registrationState=='Registered'].namespace" --output table` with a suitably privileged account. See the [AzureRM 5.0 upgrade guide](https://registry.terraform.io/providers/hashicorp/azurerm/5.16.0/docs/guides/5.0-upgrade-guide).
+
+### Update Terraform CLI
+
+Provider updates do not update the Terraform CLI. Install the desired CLI version separately using the instructions in [INSTALL.md](./INSTALL.md), and update `terraform_version` in [`.github/workflows/terraform-check.yml`](./.github/workflows/terraform-check.yml) so CI uses the intended version. Update a stack's `required_version` constraint only if its supported Terraform CLI range is changing.
 
 ### Plan, apply, and destroy
 
@@ -101,6 +156,6 @@ Stacks commonly keep non-secret environment-specific values in `env/<environment
 
 ## Providers, lockfiles, and state
 
-Each stack declares allowed Terraform and provider versions in its Terraform configuration. Its `.terraform.lock.hcl` records the selected provider versions and checksums so subsequent initializations use the same versions. Keep lockfiles under version control and update them intentionally with `terraform init -upgrade`; review the resulting changes.
+Each stack pins its provider versions exactly in `required_providers` in `provider.tf`. Terraform also maintains that stack's `.terraform.lock.hcl`, which records the selected versions and package checksums. Keep lockfiles under version control, but do not edit them manually; change the exact version in `provider.tf` and let `terraform init -upgrade` update the generated lockfile.
 
 Terraform state maps configuration to real resources. Stacks may use Azure Storage as a remote backend. Do not delete, edit, or share state files; protect access to the backend and use the correct stack and environment before planning or applying.

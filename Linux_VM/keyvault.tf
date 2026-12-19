@@ -12,6 +12,7 @@ resource "azurerm_key_vault" "appvault" {
   soft_delete_retention_days = 7
   purge_protection_enabled   = false
   sku_name                   = "standard"
+  rbac_authorization_enabled = false
   depends_on                 = [random_uuid.appvaultkey]
   access_policy {
     tenant_id = data.azurerm_client_config.current.tenant_id
