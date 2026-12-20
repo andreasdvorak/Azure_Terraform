@@ -74,8 +74,15 @@ The script reports available releases. Review the target provider's release note
 ```sh
 cd AKS
 # Edit the intended version in provider.tf first.
+terraform version
 terraform init -upgrade -backend=false
 ```
+
+`terraform init -upgrade` updates provider selections; it does not install or
+upgrade the Terraform CLI. The CLI must satisfy the stack's `required_version`
+constraint before `init` can run. For example, the `Azure_DevOps` stack pins
+Terraform to exactly `1.17.3`, so install or select that CLI version first if
+`terraform version` reports a different version.
 
 `-backend=false` avoids connecting to or changing a remote state backend. Terraform updates `.terraform.lock.hcl` automatically with the selected provider versions and checksums; do not edit the lockfile by hand. Review the changes, then format and validate:
 
@@ -91,7 +98,15 @@ For a major upgrade, change the exact version in `required_providers` deliberate
 
 ### Update Terraform CLI
 
-Provider updates do not update the Terraform CLI. Install the desired CLI version separately using the instructions in [INSTALL.md](./INSTALL.md), and update `terraform_version` in [`.github/workflows/terraform-check.yml`](./.github/workflows/terraform-check.yml) so CI uses the intended version. Update a stack's `required_version` constraint only if its supported Terraform CLI range is changing.
+Provider updates do not update the Terraform CLI. Check the active version with
+`terraform version`; if it does not satisfy the stack's `required_version`,
+install or select a compatible version using the instructions in
+[INSTALL.md](./INSTALL.md). For an exact constraint such as
+`required_version = "= 1.17.3"`, the CLI must be precisely that version.
+Update `terraform_version` in
+[`.github/workflows/terraform-check.yml`](./.github/workflows/terraform-check.yml)
+so CI uses the intended version as well. Change a stack's `required_version`
+only when deliberately changing its supported Terraform CLI version.
 
 ### Plan, apply, and destroy
 

@@ -1,5 +1,10 @@
 variable "backend_storage_account" {
-  description = "backend storage account"
+  description = "Name of the backend storage account"
+  type        = string
+}
+
+variable "backend_resource_group" {
+  description = "Resource group containing the backend storage account"
   type        = string
 }
 
