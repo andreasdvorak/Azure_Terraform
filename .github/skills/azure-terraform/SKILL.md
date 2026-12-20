@@ -18,7 +18,7 @@ Use this skill for changes in this repository. Prefer small, reviewable changes 
 ## Change workflow
 
 1. Inspect the target stack's `README.md`, Terraform files, provider constraints, backend setup, and relevant module callers. Avoid reading Terraform state files or secret-bearing variable files.
-2. Make the smallest change that meets the request. Follow existing resource naming, tags, variable validation, and module patterns where they are sound.
+2. Make the smallest change that meets the request. Follow existing resource naming, tags, variable validation, and module patterns where they are sound. Every input variable definition must include at least one meaningful `validation` block that enforces its allowed values or constraints; base these constraints on the actual stack, provider, or Azure requirements rather than arbitrary limits.
 3. Format and validate the affected configuration:
 
    ```sh
@@ -43,7 +43,7 @@ Use this skill for changes in this repository. Prefer small, reviewable changes 
 
 ## Review checklist
 
-- Are variable types, descriptions, validations, outputs, and module callers consistent?
+- Does every input variable have a meaningful `validation` block, and are variable types, descriptions, outputs, and module callers consistent?
 - Are names, locations, tags, resource dependencies, and provider versions consistent with the affected stack?
 - Are Azure permissions narrowly scoped and necessary?
 - Could the change expose secrets, sensitive outputs, or state?

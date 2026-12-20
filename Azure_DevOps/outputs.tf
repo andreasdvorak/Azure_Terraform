@@ -1,14 +1,14 @@
-output "project_id" {
-  description = "ID of the Azure DevOps project."
-  value       = azuredevops_project.this.id
+output "project_ids" {
+  description = "Azure DevOps project IDs, keyed by the project keys from the projects variable."
+  value       = { for key, project in azuredevops_project.this : key => project.id }
 }
 
-output "project_name" {
-  description = "Name of the Azure DevOps project."
-  value       = azuredevops_project.this.name
+output "project_names" {
+  description = "Azure DevOps project names, keyed by the project keys from the projects variable."
+  value       = { for key, project in azuredevops_project.this : key => project.name }
 }
 
 output "repository_remote_urls" {
-  description = "HTTPS clone URLs of the repositories managed by this stack."
-  value       = { for name, repository in azuredevops_git_repository.this : name => repository.remote_url }
+  description = "HTTPS clone URLs of managed repositories, keyed by project key and repository name."
+  value       = { for key, repository in azuredevops_git_repository.this : key => repository.remote_url }
 }
