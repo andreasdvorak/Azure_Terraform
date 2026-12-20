@@ -45,6 +45,7 @@ module "Linux_vm" {
 #  source           = "../modules/Monitoring"
 #  environment_name = var.environment_name
 #  responsibility   = var.responsibility
+#  backend_resource_group = var.backend_resource_group
 #  backend_storage_account = var.backend_storage_account
 #  log_analytics_workspace_id = module.Log_Analytics_Workspace.workspace_id
 #

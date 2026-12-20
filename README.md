@@ -10,6 +10,7 @@ This repository contains independent Terraform stacks for managing Azure resourc
 | Stack | Purpose |
 | --- | --- |
 | [AKS](./AKS/README.md) | Deploy and administer an Azure Kubernetes Service cluster. |
+| [Azure_DevOps](./Azure_DevOps/README.md) | Create a project in an existing Azure DevOps organization. |
 | [Linux_VM](./Linux_VM/README.md) | Deploy Linux virtual machines and their supporting network resources. |
 | [Manage_EntraID](./Manage_EntraID/README.md) | Manage Microsoft Entra ID groups and related access configuration. |
 | [Policies](./Policies/README.md) | Define and assign Azure policies, including allowed locations and VM sizes. |

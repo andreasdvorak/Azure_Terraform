@@ -1,21 +1,24 @@
+data "azurerm_storage_account" "backend" {
+  name                = var.backend_storage_account
+  resource_group_name = var.backend_resource_group
+}
+
 resource "azurerm_resource_group" "main" {
   name     = "rg-storage-monitor"
-  location = "West Europe"
+  location = var.location
 
   tags = {
-    environment = var.environment_name
+    environment    = var.environment_name
     responsibility = var.responsibility
   }
 }
 
-# Diagnoseeinstellungen für Storage Account
-resource "azurerm_monitor_diagnostic_setting" "storage_diag" {
-  name               = "storage-diag"
-  target_resource_id = var.backend_storage_account
-
+# Blob service logs are configured on the Blob service resource, not the account.
+resource "azurerm_monitor_diagnostic_setting" "storage_logs" {
+  name                       = "storage-blob-diag"
+  target_resource_id         = "${data.azurerm_storage_account.backend.id}/blobServices/default"
   log_analytics_workspace_id = var.log_analytics_workspace_id
 
-  # Logs aktivieren
   enabled_log {
     category = "StorageRead"
   }
@@ -27,11 +30,12 @@ resource "azurerm_monitor_diagnostic_setting" "storage_diag" {
   enabled_log {
     category = "StorageDelete"
   }
+}
 
-  # Metriken aktivieren
-  enabled_metric {
-    category = "Capacity"
-  }
+resource "azurerm_monitor_diagnostic_setting" "storage_metrics" {
+  name                       = "storage-metrics"
+  target_resource_id         = data.azurerm_storage_account.backend.id
+  log_analytics_workspace_id = var.log_analytics_workspace_id
 
   enabled_metric {
     category = "Transaction"
@@ -54,11 +58,11 @@ resource "azurerm_monitor_action_group" "main" {
 resource "azurerm_monitor_metric_alert" "storage_capacity_alert" {
   name                = "storage-capacity-alert"
   resource_group_name = azurerm_resource_group.main.name
-  scopes              = [var.backend_storage_account]
+  scopes              = [data.azurerm_storage_account.backend.id]
   description         = "Alert when storage account exceeds capacity threshold"
   severity            = 2
-  window_size         = "PT5M"
-  frequency           = "PT1M"
+  window_size         = "PT1H"
+  frequency           = "PT1H"
 
   criteria {
     metric_namespace = "Microsoft.Storage/storageAccounts"

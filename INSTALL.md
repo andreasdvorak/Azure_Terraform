@@ -38,6 +38,18 @@ subscription_id = "<SUBSCRIPTION_ID>"
 
 Use real values only in your local, ignored files or an approved secret store. Never commit credentials or populated `.tfvars` files. The repository `.gitignore` excludes these files.
 
+The `Azure_DevOps` stack is an exception: its provider reads the PAT from the
+`AZDO_PERSONAL_ACCESS_TOKEN` environment variable, not from `secrets.tfvars`.
+Set it in the same shell used to run Terraform:
+
+```sh
+read -rsp "Azure DevOps PAT: " AZDO_PERSONAL_ACCESS_TOKEN
+printf '\n'
+export AZDO_PERSONAL_ACCESS_TOKEN
+```
+
+Do not put the PAT in any `.tfvars` file.
+
 Stacks using an Azure Storage backend also require the configured storage account, container, and permissions to access them. See [Backend_preparation](./Backend_preparation/README.md). The preflight script validates configurations without connecting to a live backend.
 
 ## Run the environment checks
