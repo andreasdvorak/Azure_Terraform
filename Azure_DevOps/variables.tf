@@ -8,29 +8,37 @@ variable "organization_url" {
   }
 }
 
-variable "project_name" {
-  description = "Name of the Azure DevOps project to create."
-  type        = string
+variable "projects" {
+  description = "Azure DevOps projects to manage, keyed by stable Terraform identifiers."
+  type = map(object({
+    name               = string
+    description        = string
+    visibility         = string
+    version_control    = string
+    work_item_template = string
+    repositories       = set(string)
+  }))
 
   validation {
-    condition     = length(trimspace(var.project_name)) > 0
-    error_message = "The project name must not be empty."
+    condition = length(var.projects) > 0 && alltrue([
+      for key, project in var.projects :
+      length(trimspace(key)) > 0 &&
+      length(trimspace(project.name)) > 0 &&
+      contains(["private", "public"], project.visibility) &&
+      contains(["Git", "Tfvc"], project.version_control) &&
+      length(trimspace(project.work_item_template)) > 0 &&
+      alltrue([
+        for repository_name in project.repositories :
+        length(trimspace(repository_name)) > 0
+      ])
+    ])
+    error_message = "Each project must have a key, name, supported visibility/version control, a work item template, and non-empty repository names."
   }
-}
-
-variable "project_description" {
-  description = "Description of the Azure DevOps project."
-  type        = string
-  default     = "Managed by Terraform"
-}
-
-variable "repository_names" {
-  description = "Names of additional empty Git repositories to create in the project."
-  type        = set(string)
-  default     = []
 
   validation {
-    condition     = alltrue([for name in var.repository_names : length(trimspace(name)) > 0])
-    error_message = "Repository names must not be empty."
+    condition = length(distinct([
+      for project in values(var.projects) : lower(trimspace(project.name))
+    ])) == length(var.projects)
+    error_message = "Project names must be unique, ignoring case."
   }
 }
